@@ -6,4 +6,5 @@ coverage
 !.env.example
 config
 docs
-/src/generated/prisma
+src/generated
+.prisma
