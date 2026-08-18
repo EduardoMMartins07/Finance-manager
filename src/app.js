@@ -1,5 +1,6 @@
 import Fastify from 'fastify';
 import { prisma } from './infrastructure/database/prisma.js';
+import { financialSpaceRoutes } from './modules/financial-space/routes/financial-space-routes.js';
 
 export const buildApp = () => {
   const app = Fastify({
@@ -11,6 +12,8 @@ export const buildApp = () => {
   app.addHook('onClose', async () => {
     await prisma.$disconnect();
   });
+
+  app.register(financialSpaceRoutes);
 
   app.get('/', async () => {
     return {
