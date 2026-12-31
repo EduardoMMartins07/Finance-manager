@@ -1,32 +1,18 @@
 import eslint from '@eslint/js';
-import eslintConfigPrettier from 'eslint-config-prettier/flat';
+import prettier from 'eslint-config-prettier';
+import tseslint from 'typescript-eslint';
 
-export default [
+export default tseslint.config(
   {
-    ignores: ['node_modules/**', 'dist/**', 'coverage/**'],
+    ignores: ['**/dist/**', '**/node_modules/**'],
   },
-
   eslint.configs.recommended,
-
+  ...tseslint.configs.recommended,
+  prettier,
   {
-    files: ['**/*.js'],
-    languageOptions: {
-      ecmaVersion: 'latest',
-      sourceType: 'module',
-      globals: {
-        console: 'readonly',
-        process: 'readonly',
-        Buffer: 'readonly',
-        __dirname: 'readonly',
-        __filename: 'readonly',
-      },
-    },
-
+    files: ['**/*.ts'],
     rules: {
-      'no-unused-vars': 'warn',
-      'no-console': 'off',
+      '@typescript-eslint/consistent-type-imports': 'error',
     },
   },
-
-  eslintConfigPrettier,
-];
+);
