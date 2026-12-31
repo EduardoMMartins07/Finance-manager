@@ -1,0 +1,186 @@
+.expense-dialog {
+  width: min(720px, calc(100% - 32px));
+  max-height: min(85dvh, 850px);
+  margin: auto;
+  border: 1px solid #dce7df;
+  border-radius: 20px;
+  padding: 0;
+  background: #fff;
+  color: #20352e;
+  box-shadow: 0 24px 80px rgb(20 45 34 / 20%);
+}
+
+.expense-dialog::backdrop {
+  background: rgb(19 40 30 / 40%);
+}
+.expense-dialog__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 24px;
+  border-bottom: 1px solid #e7eee7;
+}
+.expense-dialog__header h2 {
+  margin: 0;
+  font-size: 21px;
+  letter-spacing: -0.04em;
+}
+.expense-dialog__close {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #dce7df;
+  border-radius: 10px;
+  background: #f8faf8;
+  color: #355e47;
+  font-size: 25px;
+}
+.expense-dialog__body {
+  padding: 24px;
+}
+.expense-dialog__fields {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.expense-dialog__fields .field {
+  min-width: 0;
+}
+.expense-dialog__filters {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.expense-dialog__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.expense-dialog__list > li:not(.sheet-board__empty) {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 0;
+  border-bottom: 1px solid #e7eee7;
+}
+.expense-dialog__item-info {
+  display: grid;
+  gap: 5px;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+.expense-dialog__item-info small,
+.expense-dialog__item-value small {
+  color: #758779;
+  font-size: 11px;
+}
+.expense-dialog__item-value {
+  display: grid;
+  gap: 5px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.expense-dialog__list .sheet-board__inline-action {
+  margin: 0;
+}
+.expense-dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+}
+.expense-dialog__delete {
+  border: 1px solid #edcfca;
+  border-radius: 10px;
+  padding: 10px 14px;
+  background: #fff4f1;
+  color: #a03d32;
+  font-size: 12px;
+  font-weight: 700;
+}
+.expense-dialog__confirm {
+  border: 1px solid #edcfca;
+  border-radius: 12px;
+  padding: 16px;
+  background: #fff8f6;
+  font-size: 13px;
+}
+.expense-dialog__confirm p {
+  margin: 0 0 12px;
+}
+.expense-dialog__success {
+  border-radius: 10px;
+  padding: 12px;
+  background: #eaf7ee;
+  color: #246c44;
+  font-size: 13px;
+}
+.expense-dialog__back {
+  justify-self: start;
+}
+.expense-dialog button:focus-visible {
+  outline: 3px solid #95d9b7;
+  outline-offset: 3px;
+}
+.expense-dialog button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media (max-width: 540px) {
+  .expense-dialog__header,
+  .expense-dialog__body {
+    padding: 18px;
+  }
+  .expense-dialog__filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .expense-dialog__list > li:not(.sheet-board__empty) {
+    flex-wrap: wrap;
+  }
+  .expense-dialog__item-info {
+    flex-basis: 60%;
+  }
+}
+
+.expense-dialog__row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.expense-dialog__row-actions .expense-dialog__delete {
+  padding: 7px 10px;
+  font-size: 11px;
+}
+
+.income-dialog__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.income-recurrence {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #277657;
+  font-size: 13px;
+  font-weight: 700;
+}
+.income-recurrence input {
+  width: 18px;
+  height: 18px;
+  accent-color: #248a79;
+}

@@ -1,6 +1,6 @@
 generator client {
   provider = "prisma-client"
-  output   = "../generated/prisma"
+  output   = "../src/generated/prisma"
 }
 
 datasource db {
@@ -8,30 +8,147 @@ datasource db {
 }
 
 model User {
-  id          String  @id @default(uuid()) @db.Uuid
-  name        String
-  savedAmount Decimal @default(0) @db.Decimal(15, 2)
-  banks       Bank[]
+  id           String        @id @default(uuid()) @db.Uuid
+  name         String
+  savedAmount  Decimal       @default(0) @db.Decimal(15, 2)
+  accounts     Account[]
+  cards        CreditCard[]
+  bills        Bill[]
+  simulations  Simulation[]
+  transactions Transaction[]
 }
 
-model Bank {
-  id       String    @id @default(uuid()) @db.Uuid
-  name     String
-  balance  Decimal   @default(0) @db.Decimal(15, 2)
-  userId   String    @db.Uuid
-  user     User      @relation(fields: [userId], references: [id])
-  expenses Expense[]
+model Account {
+  id             String        @id @default(uuid()) @db.Uuid
+  name           String
+  openingBalance Decimal       @default(0) @db.Decimal(15, 2)
+  userId         String        @db.Uuid
+  user           User          @relation(fields: [userId], references: [id])
+  transactions   Transaction[]
+  plannedBills   Bill[]
 
   @@unique([userId, name])
 }
 
-model Expense {
-  id          String   @id @default(uuid()) @db.Uuid
-  description String
-  amount      Decimal  @db.Decimal(15, 2)
-  spentAt     DateTime @default(now())
-  bankId      String   @db.Uuid
-  bank        Bank     @relation(fields: [bankId], references: [id])
+enum TransactionType {
+  INCOME
+  EXPENSE
+}
 
-  @@index([bankId, spentAt])
+model Transaction {
+  id                 String              @id @default(uuid()) @db.Uuid
+  description        String
+  amount             Decimal             @db.Decimal(15, 2)
+  type               TransactionType
+  occurredAt         DateTime            @default(now())
+  isRecurring        Boolean             @default(false)
+  recurrenceDay      Int?
+  accountId          String?             @db.Uuid
+  account            Account?            @relation(fields: [accountId], references: [id])
+  userId             String              @db.Uuid
+  user               User                @relation(fields: [userId], references: [id])
+  cardInvoicePayment CardInvoicePayment? @relation("CardInvoicePaymentTransaction")
+  billPayment        Bill?               @relation("BillPaymentTransaction")
+
+  @@index([accountId, occurredAt])
+  @@index([userId, occurredAt])
+}
+
+model CreditCard {
+  id              String               @id @default(uuid()) @db.Uuid
+  name            String
+  closingDay      Int
+  dueDay          Int
+  userId          String               @db.Uuid
+  user            User                 @relation(fields: [userId], references: [id])
+  purchases       CardPurchase[]
+  invoicePayments CardInvoicePayment[]
+
+  @@unique([userId, name])
+}
+
+enum CardPurchaseSource {
+  MANUAL
+  PDF
+}
+
+model CardPurchase {
+  id                String             @id @default(uuid()) @db.Uuid
+  description       String
+  totalAmount       Decimal            @db.Decimal(15, 2)
+  purchasedAt       DateTime
+  installmentCount  Int
+  source            CardPurchaseSource @default(MANUAL)
+  importFingerprint String?
+  cardId            String             @db.Uuid
+  card              CreditCard         @relation(fields: [cardId], references: [id])
+  installments      CardInstallment[]
+
+  @@index([cardId, importFingerprint])
+}
+
+model CardInstallment {
+  id           String       @id @default(uuid()) @db.Uuid
+  invoiceMonth String
+  number       Int
+  amount       Decimal      @db.Decimal(15, 2)
+  purchaseId   String       @db.Uuid
+  purchase     CardPurchase @relation(fields: [purchaseId], references: [id])
+
+  @@unique([purchaseId, number])
+  @@index([invoiceMonth])
+}
+
+model CardInvoicePayment {
+  id            String      @id @default(uuid()) @db.Uuid
+  invoiceMonth  String
+  amount        Decimal     @db.Decimal(15, 2)
+  paidAt        DateTime    @default(now())
+  cardId        String      @db.Uuid
+  card          CreditCard  @relation(fields: [cardId], references: [id])
+  transactionId String      @unique @db.Uuid
+  transaction   Transaction @relation("CardInvoicePaymentTransaction", fields: [transactionId], references: [id])
+
+  @@unique([cardId, invoiceMonth])
+}
+
+enum BillKind {
+  BOLETO
+  OTHER
+}
+
+model Bill {
+  id                   String       @id @default(uuid()) @db.Uuid
+  description          String
+  kind                 BillKind
+  amount               Decimal      @db.Decimal(15, 2)
+  dueDate              DateTime
+  paidAt               DateTime?
+  userId               String       @db.Uuid
+  user                 User         @relation(fields: [userId], references: [id])
+  paymentTransactionId String?      @unique @db.Uuid
+  paymentTransaction   Transaction? @relation("BillPaymentTransaction", fields: [paymentTransactionId], references: [id])
+  purchaseDate         DateTime?
+  installmentGroupId   String?      @db.Uuid
+  installmentNumber    Int?
+  plannedAccountId     String?      @db.Uuid
+  plannedAccount       Account?     @relation(fields: [plannedAccountId], references: [id], onDelete: SetNull)
+
+  @@index([userId, dueDate])
+  @@index([plannedAccountId])
+  @@index([userId, installmentGroupId])
+}
+
+model Simulation {
+  id               String   @id @default(uuid()) @db.Uuid
+  description      String
+  source           String?
+  totalAmount      Decimal  @db.Decimal(15, 2)
+  startMonth       String
+  installmentCount Int
+  createdAt        DateTime @default(now())
+  userId           String   @db.Uuid
+  user             User     @relation(fields: [userId], references: [id])
+
+  @@index([userId, startMonth])
 }

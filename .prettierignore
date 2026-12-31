@@ -1,4 +1,5 @@
 node_modules/
 dist/
+apps/api/src/generated/prisma/
 coverage/
 pnpm-lock.yaml

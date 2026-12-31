@@ -8,10 +8,12 @@
     "node": ">=24"
   },
   "scripts": {
-    "dev": "pnpm --filter @finance-manager/api dev",
-    "build": "pnpm --filter @finance-manager/api build",
+    "dev": "pnpm -r --parallel dev",
+    "dev:api": "pnpm --filter @finance-manager/api dev",
+    "dev:web": "pnpm --filter @finance-manager/web dev",
+    "build": "pnpm -r build",
     "start": "pnpm --filter @finance-manager/api start",
-    "typecheck": "pnpm --filter @finance-manager/api typecheck",
+    "typecheck": "pnpm -r typecheck",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
@@ -20,6 +22,8 @@
     "@eslint/js": "^10.0.1",
     "eslint": "^10.12.0",
     "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.13.0",
     "prettier": "^3.9.10",
     "typescript-eslint": "^8.71.2"
   }
